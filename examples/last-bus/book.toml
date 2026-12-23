@@ -1,0 +1,34 @@
+title = "The Last Bus to Yelagiri"
+subtitle = "A Short Story in Three Parts"
+author = "Kathai Sample"
+language = "en"
+series = ""
+series_number = 0
+publisher = "Kathai Demo Press"
+year = 2026
+isbn = ""
+identifier = ""
+
+description = """
+Every night at 9.40 the last bus climbs the fourteen hairpin bends to Yelagiri, and every night Meera sells the same thirty tickets to the same tired people.
+
+Then, on the night before *Pongal*, an old man boards without a ticket, without luggage, and without any intention of getting off.
+
+A small story about a hill road, a stubborn conductor, and the stranger who knew her grandfather. This book is the sample that ships with Kathai, the book studio: build it to see what your own manuscript will look like in print and on a Kindle.
+"""
+keywords = ["tamil nadu short story", "hill station fiction", "bus conductor heroine", "grandfather secret", "pongal story", "indian literary fiction", "small town india"]
+categories = ["Fiction / Literary", "Fiction / Short Stories (single author)"]
+dedication = "For everyone who has waited at a bus stop after dark."
+fiction_notice = true
+also_by = []
+rights = "All rights reserved. No part of this book may be reproduced without written permission, except for short quotations in reviews."
+about_author = "This sample was written for Kathai, an open-source book studio. Replace it with your own book."
+
+[print]
+trim = "5x8"
+paper = "cream"
+font_size = 11.5
+
+[price]
+ebook_inr = 49
+ebook_usd = 0.99

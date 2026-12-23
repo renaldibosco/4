@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kathai — a book studio</title>
+<style>
+  :root { --paper:#f7f2e7; --card:#fffcf5; --ink:#221d16; --muted:#776d5d; --line:#e5dccb; --accent:#8c2f1b; --ok:#2f6b3a; --warn:#a15c00; --err:#a3221b; }
+  @media (prefers-color-scheme: dark) { :root { --paper:#17140f; --card:#211d16; --ink:#efe6d4; --muted:#a89c86; --line:#3a3328; --accent:#e08a66; --ok:#7fc58c; --warn:#f0b35a; --err:#f08a80; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .serif, h1, h2, h3 { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-weight:500; }
+  header { display:flex; align-items:center; gap:14px; padding:16px 22px; border-bottom:1px solid var(--line); }
+  header h1 { margin:0; font-size:24px; } header .tag { color:var(--muted); font-size:13.5px; }
+  header .key { margin-left:auto; display:none; gap:6px; } header .key.on { display:flex; }
+  main { display:grid; grid-template-columns:270px 1fr; min-height:calc(100vh - 64px); }
+  @media (max-width: 860px) { main { grid-template-columns:1fr; } aside { border-right:0 !important; border-bottom:1px solid var(--line); } }
+  aside { border-right:1px solid var(--line); padding:16px; display:flex; flex-direction:column; gap:10px; }
+  button, .btn { font:600 14px/1 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; border:0; border-radius:9px; padding:10px 13px; cursor:pointer; background:var(--accent); color:#fff; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+  button.ghost, .btn.ghost { background:transparent; color:var(--ink); border:1px solid var(--line); }
+  button:disabled { opacity:.55; cursor:default; }
+  input, textarea { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:9px; padding:9px 10px; width:100%; }
+  textarea { resize:vertical; }
+  .books { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
+  .books button { width:100%; text-align:left; background:var(--card); color:var(--ink); border:1px solid var(--line); line-height:1.3; display:block; font-weight:500; }
+  .books button.on { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+  .books small { display:block; color:var(--muted); font-weight:400; margin-top:3px; font-size:12px; }
+  section.work { padding:18px 22px 40px; min-width:0; }
+  .title { font-size:28px; margin:0 0 2px; } .by { color:var(--muted); margin:0 0 14px; }
+  .tabs { display:flex; gap:4px; border-bottom:1px solid var(--line); margin-bottom:16px; flex-wrap:wrap; }
+  .tabs button { background:transparent; color:var(--muted); border-radius:9px 9px 0 0; padding:10px 14px; font-weight:600; }
+  .tabs button.on { color:var(--ink); background:var(--card); border:1px solid var(--line); border-bottom-color:var(--card); margin-bottom:-1px; }
+  .write { display:grid; grid-template-columns:240px 1fr; gap:14px; }
+  @media (max-width: 1000px) { .write { grid-template-columns:1fr; } }
+  .chapters { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px; }
+  .chapters button { width:100%; text-align:left; background:transparent; color:var(--ink); font-weight:500; border:1px solid transparent; display:flex; justify-content:space-between; gap:8px; line-height:1.3; }
+  .chapters button.on { background:var(--card); border-color:var(--line); }
+  .chapters small { color:var(--muted); font-weight:400; white-space:nowrap; }
+  .editor textarea { min-height:60vh; font:17px/1.7 "Iowan Old Style", Palatino, Georgia, serif; padding:18px 20px; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:8px 0; }
+  .muted { color:var(--muted); font-size:13px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:14px; }
+  .files { display:flex; gap:8px; flex-wrap:wrap; }
+  .check { padding:6px 0; border-bottom:1px dashed var(--line); } .check:last-child { border:0; }
+  .error { color:var(--err); } .warn { color:var(--warn); } .good { color:var(--ok); }
+  table { border-collapse:collapse; width:100%; font-size:14px; } th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:12.5px; text-transform:uppercase; letter-spacing:.5px; }
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:14px; }
+  .slip { font-size:15px; padding:6px 0; }
+  .bar { height:8px; border-radius:5px; background:var(--accent); opacity:.75; }
+  .empty { color:var(--muted); text-align:center; padding:60px 10px; }
+  .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--ink); color:var(--paper); padding:10px 16px; border-radius:10px; opacity:0; transition:opacity .2s; pointer-events:none; }
+  .toast.on { opacity:1; }
+  code, pre { font:13px/1.5 ui-monospace, Menlo, monospace; } pre { white-space:pre-wrap; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; max-height:420px; overflow:auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Kathai</h1><span class="tag">Write in chapters. Get a Kindle book, a print-ready paperback and the KDP details, checked.</span>
+  <div class="key" id="keybox"><input id="key" type="password" placeholder="Studio key" style="width:150px"><button id="keygo">Unlock</button></div>
+</header>
+<main>
+  <aside>
+    <button id="newbook">New book</button>
+    <button class="ghost" id="sample">Open the sample book</button>
+    <ul class="books" id="books"></ul>
+  </aside>
+  <section class="work" id="work"><div class="empty serif" style="font-size:20px">Start a book, or open the sample to see what Kathai makes.</div></section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+let KEY = ""; try { KEY = localStorage.getItem("kathai-key") || ""; } catch {}
+let book = null, tab = "write", chapter = null, dirty = false, lastBuild = null;
+
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2600); }
+
+async function api(path, opts = {}) {
+  const headers = { ...(opts.body && !(opts.body instanceof FormData) ? { "content-type": "application/json" } : {}), ...(KEY ? { "x-studio-key": KEY } : {}) };
+  const r = await fetch(path, { ...opts, headers });
+  if (r.status === 401) { $("keybox").classList.add("on"); throw new Error("this studio needs its key"); }
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(body.detail || r.statusText);
+  return body;
+}
+const fileUrl = (name) => `/api/projects/${book.id}/files/${encodeURIComponent(name)}${KEY ? `?key=${encodeURIComponent(KEY)}` : ""}`;
+
+$("keygo").onclick = () => { KEY = $("key").value.trim(); try { localStorage.setItem("kathai-key", KEY); } catch {} $("keybox").classList.remove("on"); loadBooks(); };
+
+async function loadBooks() {
+  const rows = await api("/api/projects").catch((e) => { toast(e.message); return []; });
+  $("books").innerHTML = rows.map((b) => `<li><button data-id="${b.id}" class="${book && b.id === book.id ? "on" : ""}"><span class="serif" style="font-size:16px">${esc(b.title)}</span>
+    <small>${esc(b.author)} · ${b.words.toLocaleString()} words · ${b.chapters} chapter${b.chapters === 1 ? "" : "s"}</small></button></li>`).join("")
+    || `<li class="muted">No books yet.</li>`;
+  $("books").querySelectorAll("button").forEach((x) => x.onclick = () => openBook(x.dataset.id));
+}
+
+async function openBook(id, keepTab) {
+  if (dirty && !confirm("Leave without saving this chapter?")) return;
+  dirty = false;
+  book = await api(`/api/projects/${id}`);
+  if (!keepTab) { tab = "write"; chapter = book.chapters[0]?.name || null; lastBuild = null; }
+  render(); loadBooks();
+}
+
+function render() {
+  const m = book.meta || {};
+  $("work").innerHTML = `
+    <h2 class="title">${esc(m.title || "Untitled")}</h2><p class="by">${esc(m.subtitle ? m.subtitle + " · " : "")}${esc(m.author || "")}</p>
+    ${book.error ? `<div class="card error">book.toml: ${esc(book.error)}</div>` : ""}
+    <div class="tabs" role="tablist">${["write", "details", "publish", "continuity"].map((t) => `<button role="tab" data-t="${t}" class="${t === tab ? "on" : ""}">${{ write: "Write", details: "Details", publish: "Publish", continuity: "Continuity" }[t]}</button>`).join("")}</div>
+    <div id="pane"></div>`;
+  $("work").querySelectorAll(".tabs button").forEach((b) => b.onclick = () => { if (dirty && !confirm("Leave without saving this chapter?")) return; dirty = false; tab = b.dataset.t; render(); });
+  ({ write: paneWrite, details: paneDetails, publish: panePublish, continuity: paneContinuity })[tab]();
+}
+
+async function paneWrite() {
+  const list = book.chapters.map((c) => `<li><button data-n="${esc(c.name)}" class="${c.name === chapter ? "on" : ""}"><span>${esc(c.title)}</span><small>${c.words.toLocaleString()}</small></button></li>`).join("");
+  $("pane").innerHTML = `<div class="write">
+    <div><ul class="chapters">${list || `<li class="muted">No chapters yet.</li>`}</ul>
+      <div class="row"><button class="ghost" id="addch">Add chapter</button></div>
+      <div class="row"><label class="btn ghost" for="imp" style="cursor:pointer">Import .docx / .md</label><input type="file" id="imp" accept=".docx,.md,.markdown,.txt" hidden></div>
+      <p class="muted">Word files split at each Heading 1. Italic and bold are kept.</p></div>
+    <div class="editor" id="ed">${chapter ? "" : `<div class="empty">Add a chapter, or import a manuscript.</div>`}</div></div>`;
+  $("pane").querySelectorAll(".chapters button").forEach((b) => b.onclick = () => { if (dirty && !confirm("Leave without saving this chapter?")) return; dirty = false; chapter = b.dataset.n; paneWrite(); });
+  $("addch").onclick = async () => {
+    const title = prompt("Chapter title"); if (!title) return;
+    const n = String(book.chapters.length + 1).padStart(2, "0");
+    const name = `${n}-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "chapter"}.md`;
+    await api(`/api/projects/${book.id}/chapters/${name}`, { method: "PUT", body: JSON.stringify({ text: `# ${title}\n\n` }) });
+    chapter = name; await openBook(book.id, true);
+  };
+  $("imp").onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const fd = new FormData(); fd.append("file", f);
+    try { const r = await api(`/api/projects/${book.id}/import`, { method: "POST", body: fd }); toast(`Added ${r.added.length} chapter${r.added.length === 1 ? "" : "s"}`); chapter = r.added[0]; await openBook(book.id, true); }
+    catch (err) { toast(err.message); }
+  };
+  if (!chapter) return;
+  const { text } = await api(`/api/projects/${book.id}/chapters/${encodeURIComponent(chapter)}`);
+  $("ed").innerHTML = `<textarea id="txt" spellcheck="true" aria-label="Chapter text">${esc(text)}</textarea>
+    <div class="row"><button id="save">Save</button><span class="muted" id="wc"></span><span style="flex:1"></span><button class="ghost" id="delch">Delete chapter</button></div>
+    <p class="muted"># Title on the first line · blank line between paragraphs · *** for a scene break · *italic* · &gt; for an epigraph · &lt;!-- notes --&gt; stay out of the book</p>`;
+  const count = () => { const w = ($("txt").value.replace(/<!--[\s\S]*?-->/g, "").match(/[\p{L}’']+/gu) || []).length; $("wc").textContent = `${w.toLocaleString()} words${dirty ? " · not saved" : ""}`; };
+  $("txt").oninput = () => { dirty = true; count(); };
+  $("txt").onkeydown = (e) => { if ((e.metaKey || e.ctrlKey) && e.key === "s") { e.preventDefault(); $("save").click(); } };
+  count();
+  $("save").onclick = async () => { await api(`/api/projects/${book.id}/chapters/${encodeURIComponent(chapter)}`, { method: "PUT", body: JSON.stringify({ text: $("txt").value }) }); dirty = false; toast("Saved"); await openBook(book.id, true); };
+  $("delch").onclick = async () => { if (!confirm("Delete this chapter? This cannot be undone.")) return; await api(`/api/projects/${book.id}/chapters/${encodeURIComponent(chapter)}`, { method: "DELETE" }); chapter = null; await openBook(book.id, true); };
+}
+
+function paneDetails() {
+  $("pane").innerHTML = `<div class="card"><p style="margin-top:0">Title, author, series, description, keywords, prices and the print size live in <code>book.toml</code>. Every line is explained in it.</p>
+    <textarea id="toml" rows="30" style="font:13.5px/1.55 ui-monospace, Menlo, monospace">${esc(book.toml)}</textarea>
+    <div class="row"><button id="savetoml">Save details</button><span class="muted">Trims: 5x8, 5.25x8, 5.5x8.5, 6x9 · paper: cream or white</span></div></div>`;
+  $("savetoml").onclick = async () => { try { await api(`/api/projects/${book.id}/toml`, { method: "PUT", body: JSON.stringify({ text: $("toml").value }) }); toast("Saved"); await openBook(book.id, true); } catch (e) { toast(e.message); } };
+}
+
+function panePublish() {
+  const b = lastBuild;
+  const files = (b ? b.files : book.builds) || [];
+  const label = (f) => f.endsWith(".epub") ? "Kindle / EPUB" : f.includes("cover-guide") ? "Cover template" : f.endsWith("-print.pdf") ? "Print PDF" : f === "kdp-sheet.md" ? "KDP sheet" : f === "continuity.md" ? "Continuity report" : f;
+  $("pane").innerHTML = `<div class="card"><div class="row" style="margin:0"><button id="build">Build the book</button>
+      <span class="muted">${b ? `${b.words.toLocaleString()} words · ${b.pages} pages · inside margin ${b.inside_margin} in` : "Makes the EPUB, the print PDF, a full-wrap cover template and the KDP sheet."}</span></div></div>
+    ${files.length ? `<div class="card"><h3 style="margin-top:0">Files</h3><div class="files">${files.map((f) => `<a class="btn ghost" href="${fileUrl(f)}" target="_blank" rel="noopener">${esc(label(f))}</a>`).join("")}</div></div>` : ""}
+    ${b ? `<div class="card"><h3 style="margin-top:0">Before you upload</h3>${b.checks.length ? b.checks.map((c) => `<div class="check ${c.level === "error" ? "error" : "warn"}">${c.level === "error" ? "⛔" : "⚠️"} <b>${esc(c.field)}</b>: ${esc(c.message)}</div>`).join("") : `<div class="good">✅ Nothing to fix.</div>`}
+      ${b.slips.length ? `<div class="check warn">✍️ Possible name slips: ${b.slips.map((s) => `<b>${esc(s.name)}</b> → ${esc(s.likely)}?`).join(", ")} (see Continuity)</div>` : ""}</div>` : ""}
+    <div id="sheet"></div>`;
+  $("build").onclick = async () => {
+    $("build").disabled = true; $("build").textContent = "Building…";
+    try { lastBuild = await api(`/api/projects/${book.id}/build`, { method: "POST" }); book = await api(`/api/projects/${book.id}`); panePublish(); toast(`Built: ${lastBuild.pages} pages`); }
+    catch (e) { toast(e.message); $("build").disabled = false; $("build").textContent = "Build the book"; }
+  };
+  if (files.includes("kdp-sheet.md")) fetch(fileUrl("kdp-sheet.md")).then((r) => r.text()).then((t) => { $("sheet").innerHTML = `<div class="card"><h3 style="margin-top:0">KDP sheet</h3><pre>${esc(t)}</pre></div>`; });
+}
+
+async function paneContinuity() {
+  $("pane").innerHTML = `<div class="muted">Reading the book…</div>`;
+  let r; try { r = await api(`/api/projects/${book.id}/check`); } catch (e) { $("pane").innerHTML = `<div class="card error">${esc(e.message)}</div>`; return; }
+  const maxW = Math.max(1, ...r.pace.map((p) => p.words));
+  $("pane").innerHTML = `
+    <div class="card"><h3 style="margin-top:0">Possible spelling slips</h3>${r.slips.length ? r.slips.map((s) => `<div class="slip">“<b>${esc(s.name)}</b>” appears ${s.count}× (chapter ${s.chapters.join(", ")}). Did you mean <b>${esc(s.likely)}</b>, used ${s.likely_count}×?</div>`).join("") : `<div class="good">None found.</div>`}</div>
+    <div class="grid2">
+      <div class="card"><h3 style="margin-top:0">People and places</h3><table><tr><th>Name</th><th>Times</th><th>First in</th></tr>${r.names.slice(0, 25).map((n) => `<tr><td>${esc(n.name)}</td><td>${n.count}</td><td>ch. ${n.first}</td></tr>`).join("")}</table></div>
+      <div class="card"><h3 style="margin-top:0">Pace</h3><table><tr><th>#</th><th>Words</th><th></th><th>Dialogue</th></tr>${r.pace.map((p) => `<tr><td title="${esc(p.title)}">${p.chapter}</td><td>${p.words.toLocaleString()}</td><td style="width:40%"><div class="bar" style="width:${(100 * p.words / maxW).toFixed(0)}%"></div></td><td>${Math.round(p.dialogue * 100)} %</td></tr>`).join("")}</table></div>
+    </div>
+    <div class="card"><h3 style="margin-top:0">Time cues</h3><p class="muted" style="margin-top:0">Dates, ages, seasons and festivals, in story order. Check that they agree.</p>${r.timeline.length ? `<table><tr><th>Ch.</th><th>Cue</th><th>Where</th></tr>${r.timeline.map((t) => `<tr><td>${t.chapter}</td><td><b>${esc(t.cue)}</b></td><td class="muted">${esc(t.context)}</td></tr>`).join("")}</table>` : `<div class="muted">None.</div>`}</div>
+    <div class="grid2">
+      <div class="card"><h3 style="margin-top:0">Echoes</h3>${r.echoes.length ? r.echoes.map((e) => `<div>“${esc(e.phrase)}” ×${e.count} <span class="muted">(ch. ${e.chapters.join(", ")})</span></div>`).join("") : `<div class="muted">No phrase repeated three times.</div>`}</div>
+      <div class="card"><h3 style="margin-top:0">Crutch words</h3>${r.crutch_words.length ? r.crutch_words.map((w) => `<div>${esc(w.word)}: ${w.count} <span class="muted">(${w.per_1000} per 1,000 words)</span></div>`).join("") : `<div class="muted">None.</div>`}</div>
+    </div>`;
+}
+
+$("newbook").onclick = async () => {
+  const title = prompt("Title of the book"); if (!title) return;
+  const author = prompt("Author name") || "Anonymous";
+  try { const { id } = await api("/api/projects", { method: "POST", body: JSON.stringify({ title, author }) }); await openBook(id); } catch (e) { toast(e.message); }
+};
+$("sample").onclick = async () => { try { const { id } = await api("/api/projects", { method: "POST", body: JSON.stringify({ sample: true }) }); await openBook(id); } catch (e) { toast(e.message); } };
+window.addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+loadBooks();
+</script>
+</body>
+</html>
